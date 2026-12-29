@@ -21,7 +21,7 @@ def head(title, desc, path, image, extra=''):
 <link rel="stylesheet" href="/art/art.css">{extra}
 </head>
 <body>
-<header class="top"><a class="mark" href="/art/"><img src="/art/logo.png" alt="" width="40" height="40">OPIN Art</a><nav aria-label="OPIN Art"><a href="/art/#collections">Collections</a><a href="/art/#how">How it works</a></nav></header>
+<header class="top"><a class="mark" href="/art/"><img src="/art/logo.png" alt="" width="40" height="40">OPIN Art</a><nav aria-label="OPIN Art"><a href="/art/#collections">Collections</a><a href="/art/guides/gallery-wall-above-couch/">Hanging guide</a><a href="/art/#how">How it works</a></nav></header>
 '''
 FOOT = f'''<footer><div><p>OPIN Art is part of OPIN Global. Questions about an order? <a href="mailto:support@opinglobal.com">support@opinglobal.com</a></p>
 <p><a href="https://www.pinterest.com/opinapp/">Pinterest</a> <a href="/art/feed.xml">New art feed</a> <a href="/privacy.html">Privacy policy</a> <a href="/terms.html">Terms of service</a></p></div></footer>
@@ -64,7 +64,7 @@ for c in cols:
     d = OUT / c['slug']; d.mkdir(exist_ok=True); others = [o for o in cols if o is not c][:3]; cls = 'on-dark' if dark(c['wall']) else 'on-light'
     prints = ''.join(f'<figure id="{i+1}">{frame(c, i, "(max-width:700px) 85vw, 420px", False, i > 0)}<figcaption>{e(p["title"])}</figcaption></figure>' for i, p in enumerate(c['prints']))
     more = ''.join(f'<a href="/art/{o["slug"]}/"><img src="/art/img/{o["slug"]}/2.webp" alt="" width="800" height="1000" loading="lazy"><span>{e(o["name"])}</span></a>' for o in others)
-    d.joinpath('index.html').write_text(head(f'{c["name"]}: 5 printable wall art prints | OPIN Art', c['about'], c['slug'] + '/', f'img/{c["slug"]}/share.jpg', ld(c)) + f'''<main>
+    d.joinpath('index.html').write_text(head(c.get('title') or f'{c["name"]}: 5 printable wall art prints', c['about'], c['slug'] + '/', f'img/{c["slug"]}/share.jpg', ld(c)) + f'''<main>
 <section class="wall set {cls}" style="--wall:{c["wall"]}" aria-labelledby="name"><div class="label"><h1 id="name">{e(c["name"])}</h1><p>{e(c["about"])}</p>
 <p class="buy"><a class="button" href="{c["gumroad"]}">Get the set of five, ${c["price"]}</a></p><p class="note">Digital download. Five picture files and one PDF, 8 x 10 inches. Frames not included. Made with AI and code, picked by a person.</p>{chips(c)}</div>
 <div class="prints">{prints}</div></section>
@@ -74,6 +74,9 @@ for c in cols:
 def when(c): return format_datetime(datetime.fromisoformat(c['added'] + 'T20:00:00').replace(tzinfo=timezone.utc))
 items = ''.join(f'<item><title>{e(c["name"])}: 5 printable wall art prints</title><link>{URL}{c["slug"]}/</link><guid>{URL}{c["slug"]}/</guid><pubDate>{when(c)}</pubDate><description>{e(c["about"])} Made with AI and code.</description><enclosure url="{URL}img/{c["slug"]}/pin.jpg" type="image/jpeg" length="{(OUT/"img"/c["slug"]/"pin.jpg").stat().st_size}"/></item>' for c in cols)
 (OUT / 'feed.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>OPIN Art</title><link>{URL}</link><description>New printable wall art sets from OPIN Art.</description>{items}</channel></rss>\n')
+from guides import build as guides
+def build_guides(): return guides(OUT, head, FOOT, {c['slug']: c for c in cols})
 sm = SITE / 'sitemap.xml'; s = re.sub(r'  <url><loc>https://opinglobal\.com/art/.*?</url>\n', '', sm.read_text())
 new = f'  <url><loc>{URL}</loc><lastmod>{cols[0]["added"]}</lastmod></url>\n' + ''.join(f'  <url><loc>{URL}{c["slug"]}/</loc><lastmod>{c["added"]}</lastmod></url>\n' for c in cols)
+new += ''.join(f'  <url><loc>{URL}{g}</loc></url>\n' for g in build_guides())
 sm.write_text(s.replace('</urlset>', new + '</urlset>')); print(len(cols), 'collections built')
