@@ -1,0 +1,33 @@
+{
+ "slug": "quiet-grove",
+ "name": "Quiet Grove",
+ "line": "Soft green leaves for a calm corner.",
+ "about": "Simple branches in sage, dark green and tan, with one spray of clay colored buds. They suit a kitchen, a study or beside real plants.",
+ "gumroad": "https://opinionate38.gumroad.com/l/payzaoj",
+ "price": 6,
+ "wall": "#C9B79A",
+ "added": "2026-12-29",
+ "order": 3,
+ "prints": [
+  {
+   "title": "Whisper",
+   "alt": "One tall sage branch"
+  },
+  {
+   "title": "Drift",
+   "alt": "A tan branch beside a dark green one"
+  },
+  {
+   "title": "Growth",
+   "alt": "Three branches of different heights"
+  },
+  {
+   "title": "Falling",
+   "alt": "An arching dark branch with three loose leaves"
+  },
+  {
+   "title": "Bloom",
+   "alt": "A green branch beside a spray of clay buds"
+  }
+ ]
+}

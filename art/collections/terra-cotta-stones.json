@@ -1,0 +1,33 @@
+{
+ "slug": "terra-cotta-stones",
+ "name": "Terra Cotta Stones",
+ "line": "Quiet stacked stones in warm clay colors.",
+ "about": "Balanced stones in clay, blush, tan and olive. They suit a bedroom, an entry table or a yoga corner.",
+ "gumroad": "https://opinionate38.gumroad.com/l/bkalrw",
+ "price": 6,
+ "wall": "#1F4E5F",
+ "added": "2026-12-29",
+ "order": 2,
+ "prints": [
+  {
+   "title": "Riverbed",
+   "alt": "Five stones with a tan stone on top"
+  },
+  {
+   "title": "Sediment",
+   "alt": "Five stones with a clay stone on top"
+  },
+  {
+   "title": "Foundations",
+   "alt": "A tall stack of six stones"
+  },
+  {
+   "title": "Drift",
+   "alt": "Five stones with an olive stone on top"
+  },
+  {
+   "title": "Granite",
+   "alt": "Six stones with a blush stone on top"
+  }
+ ]
+}
