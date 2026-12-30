@@ -32,4 +32,45 @@ def build(out, head, foot, cols):
 <div class="pair">{"".join(f'<a href="/art/{c["slug"]}/"><img src="/art/img/{c["slug"]}/2.webp" alt="" width="800" height="1000" loading="lazy"><span>{c["name"]}</span></a>' for c in (a, b))}</div>
 </main>
 """ + foot)
-    return [slug]
+    price = a['price']; made = f'It is a digital download, ${price} for five, that you print and frame yourself. Made with AI and code, picked by a person.'
+    also = lambda *g: '<h2>More help</h2><ul>' + ''.join(f'<li><a href="/art/guides/{k}/">{t}</a></li>' for k, t in g) + '</ul>'
+    HANG, PRINT, BATH = ('gallery-wall-above-couch', 'How to hang a gallery wall above the couch'), ('print-wall-art-at-home', 'How to print wall art at home or at a shop'), ('bathroom-wall-art', 'Bathroom wall art: what to hang and where')
+    pair = lambda *c: '<div class="pair">' + ''.join(f'<a href="/art/{k["slug"]}/"><img src="/art/img/{k["slug"]}/2.webp" alt="" width="800" height="1000" loading="lazy"><span>{k["name"]}</span></a>' for k in c) + '</div>'
+    def write(g, desc, image, body):
+        d = out / 'guides' / g[0]; d.mkdir(parents=True, exist_ok=True)
+        d.joinpath('index.html').write_text(head(g[1], desc, f'guides/{g[0]}/', image) + f'<main class="guide">\n<h1>{g[1]}</h1>\n{body}\n</main>\n' + foot)
+    q = cols['quiet-grove']; e = cols['evening-tide']
+    write(PRINT, 'Printer settings, paper, trimming and what to ask a print shop for, so an 8 x 10 download comes out the right size.', 'img/quiet-grove/share.jpg', f"""<p class="lead">The two settings that matter most: actual size, and matte paper.</p>
+<h2>Print at home</h2>
+<ol><li>Open the PDF. It has one print on each page.</li><li>Pick the best or high quality setting.</li><li>Load heavy matte paper or matte photo paper.</li><li>Set the scale to actual size or 100 percent. Do not use fit to page, because it changes the size.</li><li>Print one page first and look at the color in daylight.</li><li>Let the ink dry, then trim with a ruler and a craft knife, or a paper trimmer.</li></ol>
+<p>Letter paper is 8.5 x 11 inches, so an 8 x 10 print leaves a quarter inch to trim on each side and half an inch at the top and bottom.</p>
+<h2>Print at a shop</h2>
+<p>Upload the PDF or a picture file, or bring it on a drive. Ask for this:</p>
+<ul><li>8 x 10 inches, printed at actual size</li><li>Matte finish, on heavy paper or photo paper</li><li>No cropping and no borders added</li></ul>
+<p>If they ask about rights, tell them it is a file you bought for your own home.</p>
+<h2>Which frame fits</h2>
+<p>An 8 x 10 print fits an 8 x 10 frame with no mat. For a wider look, use an 11 x 14 frame with a mat cut for 8 x 10.</p>
+<h2>If the color looks different</h2>
+<p>Screens glow and paper does not, so prints look a little darker. Printers differ too. If a page comes out dull, check that the paper setting matches the paper you loaded.</p>
+<h2>Something to print</h2>
+<p>Every OPIN Art set is five prints made to hang together, at 8 x 10 inches and 300 dpi. {made}</p>
+{pair(q, a)}
+{also(HANG, BATH)}""")
+    write(BATH, 'Where to hang art in a bathroom, what size works, and how to keep paper prints safe from steam.', 'img/guides/bathroom-share.jpg', f"""<p class="lead">Small prints suit bathrooms, because the walls are broken up by mirrors, tile and towels.</p>
+<img class="room" src="/art/img/guides/bathroom-1.webp" alt="Three framed prints in a row above a white bathtub" width="900" height="1350">
+<h2>Above the tub: three in a row</h2>
+<p>Three slim 8 x 10 frames, each about {F} inches wide, with {GAP} inches between them come to {3*F+2*GAP} inches. That sits well over a standard 60 inch tub. Hang them high enough that splashes do not reach.</p>
+<img class="room" src="/art/img/guides/bathroom-2.webp" alt="Two framed prints stacked beside a round mirror and a sink" width="900" height="1350" loading="lazy">
+<h2>Beside the mirror: two, one over the other</h2>
+<p>Stacked with a {GAP} inch gap, two frames are {2*H+GAP} inches tall and only {F} inches wide. Line the middle of the pair up with the middle of the mirror.</p>
+<h2>On a shelf: two, leaning</h2>
+<p>No holes needed. Put the frames at the back, and towels or a candle to one side. Keep any flame well away from paper and towels.</p>
+<h2>Steam and paper</h2>
+<ul><li>Frame behind glass or clear plastic, never bare paper.</li><li>Keep prints out of the shower and away from direct splashes.</li><li>Run the fan or open a window after a shower.</li><li>Do not hang something you cannot replace. A print you can print again is a good choice here.</li></ul>
+<h2>Prints that suit a bathroom</h2>
+<p>Evening Tide is layered waves in teal, rust and sand. Quiet Grove is simple sage branches. {made}</p>
+{pair(e, q)}
+<p>The rooms on this page are 3D pictures. The prints in them are the real artwork.</p>
+{also(PRINT, HANG)}""")
+    p = out / slug / 'index.html'; p.write_text(p.read_text().replace('</main>', also(PRINT, BATH) + '\n</main>'))
+    return [slug, f'guides/{PRINT[0]}/', f'guides/{BATH[0]}/']
