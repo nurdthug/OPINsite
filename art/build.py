@@ -35,8 +35,12 @@ def chips(c):
 def frame(c, i, size='(max-width:700px) 45vw, 260px', link=True, lazy=True):
     p = c['prints'][i]; img = f'<img src="/art/img/{c["slug"]}/{i+1}.webp" alt="{e(p["title"])}: {e(p["alt"].lower())}" width="800" height="1000" sizes="{size}"{" loading=lazy" if lazy else ""}>'
     return f'<a class="frame f{i+1}" href="/art/{c["slug"]}/#{i+1}">{img}</a>' if link else f'<div class="frame">{img}</div>'
+def poster_ld(c):
+    """one product per poster, so search engines can show the real price"""
+    out = [{'@context': 'https://schema.org', '@type': 'Product', 'name': f'{p["title"]} poster, {c["name"]}', 'description': f'{p["alt"]}. A matte poster from the {c["name"]} set, printed to order and shipped within the United States. Frame not included. Made with AI and code, picked by a person.', 'image': f'{URL}img/{c["slug"]}/{i}.webp', 'brand': {'@type': 'Brand', 'name': 'OPIN Art'}, 'offers': {'@type': 'AggregateOffer', 'lowPrice': '24', 'highPrice': '39', 'offerCount': 4, 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock', 'url': p['poster']}} for i, p in enumerate(c['prints'], 1) if p.get('poster')]
+    return '\n<script type="application/ld+json">' + json.dumps(out) + '</script>' if out else ''
 def ld(c):
-    return '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'Product', 'name': c['name'] + ': 5 printable wall art prints', 'description': c['about'], 'image': [f'{URL}img/{c["slug"]}/{i}.webp' for i in range(1, 6)], 'brand': {'@type': 'Brand', 'name': 'OPIN Art'}, 'offers': {'@type': 'Offer', 'price': str(c['price']), 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock', 'url': c['gumroad']}}) + '</script>'
+    return poster_ld(c) + '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'Product', 'name': c['name'] + ': 5 printable wall art prints', 'description': c['about'], 'image': [f'{URL}img/{c["slug"]}/{i}.webp' for i in range(1, 6)], 'brand': {'@type': 'Brand', 'name': 'OPIN Art'}, 'offers': {'@type': 'Offer', 'price': str(c['price']), 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock', 'url': c['gumroad']}}) + '</script>'
 def wall(c, n):
     cls = 'on-dark' if dark(c['wall']) else 'on-light'; frames = ''.join(frame(c, i, lazy=n > 0) for i in range(5))
     return f'''<section class="wall {cls} hang{n % 3}" style="--wall:{c["wall"]}" aria-labelledby="{c["slug"]}">
