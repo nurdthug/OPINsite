@@ -42,17 +42,20 @@ def wall(c, n):
     return f'''<section class="wall {cls} hang{n % 3}" style="--wall:{c["wall"]}" aria-labelledby="{c["slug"]}">
 <div class="hang">{frames}</div>
 <div class="label"><h2 id="{c["slug"]}"><a href="/art/{c["slug"]}/">{e(c["name"])}</a></h2><p>{e(c["about"])}</p>
-<p class="buy"><a class="button" href="{c["gumroad"]}">Get the set of five, ${c["price"]}</a> <a href="/art/{c["slug"]}/">See each print</a></p>{chips(c)}</div>
+<p class="buy"><a class="button" href="{c["gumroad"]}">Download all five, ${c["price"]}</a> <a href="/art/{c["slug"]}/#prints">Order printed posters, from ${POSTER_FROM}</a></p>{chips(c)}</div>
 </section>
 '''
+POSTER_FROM = 24  # lowest poster price in the OPIN ART Printify shop
+def poster(p): return f' <a class="poster" href="{p["poster"]}">Order the poster, from ${POSTER_FROM}</a>' if p.get('poster') else ''
 count = len(cols) * 5
 page = head('OPIN Art: printable wall art sets', f'{count} printable wall art prints in matching sets of five. Download, print at 8 x 10 inches and frame. New sets are added here first.', '', f'img/{cols[0]["slug"]}/share.jpg')
 page += f'''<main>
-<div class="intro"><h1>Wall art you can print tonight</h1><p>Each set is five prints made to hang together. Download the files, print them at 8 x 10 inches, and frame them. Pick a paint color under any set to see it on a wall like yours.</p></div>
+<div class="intro"><h1>Wall art you can print tonight</h1><p>Each set is five prints made to hang together. Download the files and print them yourself at 8 x 10 inches, or order any print as a poster and we ship it. Pick a paint color under any set to see it on a wall like yours.</p></div>
 <div id="collections">
 {''.join(wall(c, n) for n, c in enumerate(cols))}</div>
 <section class="how" id="how"><h2>How it works</h2><dl>
-<div><dt>What you get</dt><dd>Five picture files and one PDF with all five, sized 8 x 10 inches at 300 dpi. It is a digital download, so nothing is shipped and frames are not included.</dd></div>
+<div><dt>If you download</dt><dd>You get five picture files and one PDF with all five, sized 8 x 10 inches at 300 dpi. Nothing is shipped and frames are not included.</dd></div>
+<div><dt>If you order a poster</dt><dd>We print it on matte paper and ship it to you in the United States. Pick 12 x 18, 16 x 24, 20 x 30 or 24 x 36 inches. Posters are sold one at a time, without a frame. <a href="https://opin-art.printify.me/">See all the posters</a>.</dd></div>
 <div><dt>Where to print</dt><dd>At home on heavy matte paper, or send the PDF to a print shop. <a href="/art/guides/print-wall-art-at-home/">See the printing guide</a>. Colors look a little different on every screen and printer.</dd></div>
 <div><dt>How the art is made</dt><dd>We design it with AI and computer code. A person picks and approves every print before it goes up.</dd></div>
 <div><dt>What you can do with it</dt><dd>Print it for your own home as many times as you like. Please do not resell the files or prints.</dd></div>
@@ -62,12 +65,12 @@ page += f'''<main>
 OUT.mkdir(exist_ok=True); (OUT / 'index.html').write_text(page)
 for c in cols:
     d = OUT / c['slug']; d.mkdir(exist_ok=True); others = [o for o in cols if o is not c][:3]; cls = 'on-dark' if dark(c['wall']) else 'on-light'
-    prints = ''.join(f'<figure id="{i+1}">{frame(c, i, "(max-width:700px) 85vw, 420px", False, i > 0)}<figcaption>{e(p["title"])}</figcaption></figure>' for i, p in enumerate(c['prints']))
+    prints = ''.join(f'<figure id="{i+1}">{frame(c, i, "(max-width:700px) 85vw, 420px", False, i > 0)}<figcaption>{e(p["title"])}{poster(p)}</figcaption></figure>' for i, p in enumerate(c['prints']))
     more = ''.join(f'<a href="/art/{o["slug"]}/"><img src="/art/img/{o["slug"]}/2.webp" alt="" width="800" height="1000" loading="lazy"><span>{e(o["name"])}</span></a>' for o in others)
     d.joinpath('index.html').write_text(head(c.get('title') or f'{c["name"]}: 5 printable wall art prints', c['about'], c['slug'] + '/', f'img/{c["slug"]}/share.jpg', ld(c)) + f'''<main>
 <section class="wall set {cls}" style="--wall:{c["wall"]}" aria-labelledby="name"><div class="label"><h1 id="name">{e(c["name"])}</h1><p>{e(c["about"])}</p>
-<p class="buy"><a class="button" href="{c["gumroad"]}">Get the set of five, ${c["price"]}</a></p><p class="note">Digital download. Five picture files and one PDF, 8 x 10 inches. Frames not included. Made with AI and code, picked by a person.</p>{chips(c)}</div>
-<div class="prints">{prints}</div></section>
+<p class="buy"><a class="button" href="{c["gumroad"]}">Download all five, ${c["price"]}</a> <a href="#prints">Or order a printed poster, from ${POSTER_FROM}</a></p><p class="note">The download is five picture files and one PDF, 8 x 10 inches. Posters are 12 x 18 to 24 x 36 inches, sold one at a time and shipped within the United States. Shipping is added at checkout. Frames not included. Made with AI and code, picked by a person.</p>{chips(c)}</div>
+<div class="prints" id="prints">{prints}</div></section>
 <section class="more"><h2>More sets</h2><div>{more}</div></section>
 </main>
 ''' + FOOT)
