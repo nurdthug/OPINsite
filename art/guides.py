@@ -35,6 +35,7 @@ def build(out, head, foot, cols):
     price = a['price']; made = f'It is a digital download, ${price} for five, that you print and frame yourself. Made with AI and code, picked by a person.'
     also = lambda *g: '<h2>More help</h2><ul>' + ''.join(f'<li><a href="/art/guides/{k}/">{t}</a></li>' for k, t in g) + '</ul>'
     HANG, PRINT, BATH = ('gallery-wall-above-couch', 'How to hang a gallery wall above the couch'), ('print-wall-art-at-home', 'How to print wall art at home or at a shop'), ('bathroom-wall-art', 'Bathroom wall art: what to hang and where')
+    LARGE = ('large-wall-art-size-guide', 'Large wall art: what size to hang where')
     pair = lambda *c: '<div class="pair">' + ''.join(f'<a href="/art/{k["slug"]}/"><img src="/art/img/{k["slug"]}/2.webp" alt="" width="800" height="1000" loading="lazy"><span>{k["name"]}</span></a>' for k in c) + '</div>'
     def write(g, desc, image, body):
         d = out / 'guides' / g[0]; d.mkdir(parents=True, exist_ok=True)
@@ -72,5 +73,30 @@ def build(out, head, foot, cols):
 {pair(e, q)}
 <p>The rooms on this page are 3D pictures. The prints in them are the real artwork.</p>
 {also(PRINT, HANG)}""")
-    p = out / slug / 'index.html'; p.write_text(p.read_text().replace('</main>', also(PRINT, BATH) + '\n</main>'))
-    return [slug, f'guides/{PRINT[0]}/', f'guides/{BATH[0]}/']
+    # a slim frame adds about one inch on each side of a poster; 3 inches between frames
+    P = lambda n, w: n * (w + 2) + (n - 1) * 3
+    big = [(0, 0, 26, 38), (29, 0, 26, 38)]; one = [(0, 0, 26, 38)]; three = [(i * 21, 0, 18, 26) for i in range(3)]
+    line = lambda what, wide, n, w, h: f'<tr><td>{what}, {wide} in</td><td>{round(wide * .67)} in</td><td>{["", "One", "Two", "Three"][n]} {w} x {h}, {P(n, w)} in across</td></tr>'
+    table = ''.join(line(*x) for x in (('Small console', 40, 1, 24, 36), ('Loveseat', 54, 2, 16, 24), ('Queen bed', 60, 2, 16, 24), ('Couch', 72, 2, 20, 30), ('King bed', 76, 2, 24, 36), ('Couch', 80, 2, 24, 36), ('Long couch', 90, 3, 16, 24)))
+    write(LARGE, 'Poster sizes for above a couch, a bed or a console, drawn to scale, with the widths worked out for you.', 'img/guides/large-share.jpg', f"""<p class="lead">It is easy to buy art too small for the wall. Here is how to pick a size that fills the wall, with the sums already done.</p>
+<h2>The two thirds rule</h2>
+<p>Art looks right when it is about two thirds as wide as the furniture under it. Measure the furniture, multiply by 0.67, and get close to that number. A few inches either way is fine.</p>
+<div class="table"><table><thead><tr><th>Furniture</th><th>Aim for</th><th>What gets you there</th></tr></thead><tbody>{table}</tbody></table></div>
+<p>The widths across count slim frames, about an inch on each side, with 3 inches between them.</p>
+<h2>Above a couch</h2>
+<div class="layouts">{fig(big, 'Two 24 x 36 posters.', f'{P(2, 24)} inches across, right for an 80 inch couch.')}{fig(one, 'One 24 x 36 poster.', '26 inches across. Good over a loveseat if you like space around it, but lost over a long couch.', 54)}{fig(three, 'Three 16 x 24 posters.', f'{P(3, 16)} inches across, for a long couch.', 90)}</div>
+<img class="room" src="/art/img/guides/large-2.webp" alt="A 20 x 30 inch arch poster in an oak frame above a rust couch" width="900" height="1350" loading="lazy">
+<h2>Above a bed</h2>
+<p>Go by the bed, not the wall. Two 16 x 24 posters side by side suit a queen. Two 24 x 36 suit a king. One tall poster in the middle also works when the bed has a low headboard. Keep the bottom of the frame 6 to 10 inches above the headboard.</p>
+<img class="room" src="/art/img/guides/large-1.webp" alt="A 20 x 30 inch poster of coastal waves above a bed with teal and rust pillows" width="900" height="1350" loading="lazy">
+<h2>On a bare wall</h2>
+<p>With no furniture under it, hang the art so its middle is about 57 inches from the floor. That is a common gallery height, close to eye level for most people.</p>
+<h2>Check before you buy</h2>
+<ol><li>Cut the poster size out of paper, or mark it on the wall with painter's tape.</li><li>Leave it up for a day and look from where you sit.</li><li>If you are stuck between two sizes, the bigger one is usually right.</li><li>Pick a standard size, so a ready made frame will fit. 16 x 24, 20 x 30 and 24 x 36 are all easy to find.</li></ol>
+<h2>Posters in these sizes</h2>
+<p>Every OPIN Art print comes as a matte poster in 12 x 18, 16 x 24, 20 x 30 and 24 x 36 inches, from $24 plus shipping. We print it when you order and ship it within the United States. Frames not included. Made with AI and code, picked by a person.</p>
+{pair(a, e, b, q)}
+<p>The rooms on this page are 3D pictures. The posters in them are the real artwork, shown at 20 x 30 inches.</p>
+{also(HANG, BATH)}""")
+    p = out / slug / 'index.html'; p.write_text(p.read_text().replace('</main>', also(LARGE, PRINT, BATH) + '\n</main>'))
+    return [slug, f'guides/{PRINT[0]}/', f'guides/{BATH[0]}/', f'guides/{LARGE[0]}/']
